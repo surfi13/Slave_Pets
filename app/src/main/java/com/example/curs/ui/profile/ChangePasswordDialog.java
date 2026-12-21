@@ -17,9 +17,19 @@ import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+/**
+ * Диалог смены пароля пользователя.
+ * <p>
+ * Запрашивает старый и новый пароль, выполняет повторную аутентификацию
+ * и обновляет пароль через Firebase Authentication.
+ */
 public class ChangePasswordDialog extends DialogFragment {
 
-    private TextInputEditText etOld, etNew;
+    /** Поле ввода старого пароля. */
+    private TextInputEditText etOld;
+
+    /** Поле ввода нового пароля. */
+    private TextInputEditText etNew;
 
     @Nullable
     @Override
@@ -38,6 +48,9 @@ public class ChangePasswordDialog extends DialogFragment {
         btn.setOnClickListener(v -> changePassword());
     }
 
+    /**
+     * Выполняет смену пароля пользователя.
+     */
     private void changePassword() {
         String oldPw = etOld.getText() != null ? etOld.getText().toString().trim() : "";
         String newPw = etNew.getText() != null ? etNew.getText().toString().trim() : "";

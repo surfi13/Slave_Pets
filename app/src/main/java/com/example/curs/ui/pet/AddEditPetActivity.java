@@ -1,4 +1,4 @@
-package com.example.curs.ui;
+package com.example.curs.ui.pet;
 
 import android.content.Context;
 import android.net.Uri;
@@ -12,13 +12,13 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
 import com.example.curs.R;
 import com.example.curs.data.local.PetEntity;
 import com.example.curs.data.repository.PetRepository;
 import com.example.curs.data.repository.StorageRepository;
+import com.example.curs.ui.main.BaseActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
@@ -27,23 +27,51 @@ import java.util.UUID;
 
 import jp.wasabeef.glide.transformations.CropCircleTransformation;
 
+/**
+ * Экран добавления или редактирования питомца.
+ * <p>
+ * Позволяет ввести кличку, вид и породу питомца, выбрать фотографию
+ * и сохранить данные в локальную базу с последующей синхронизацией.
+ */
 public class AddEditPetActivity extends BaseActivity {
 
-    private TextInputEditText etName, etBreed;
+    /** Поле ввода клички. */
+    private TextInputEditText etName;
+
+    /** Поле ввода породы. */
+    private TextInputEditText etBreed;
+
+    /** Поле выбора вида. */
     private AutoCompleteTextView etSpecies;
+
+    /** Изображение питомца. */
     private ImageView ivAddPhoto;
+
+    /** Индикатор загрузки. */
     private ProgressBar progressBar;
+
+    /** Выбранный URI изображения. */
     private Uri selectedImageUri;
 
+    /** Репозиторий питомцев. */
     private PetRepository petRepository;
+
+    /** Репозиторий загрузки изображений. */
     private StorageRepository storageRepository;
 
+    /** Идентификатор редактируемого питомца. */
     private String petId = null;
+
+    /** Существующая запись питомца. */
     private PetEntity existingPet = null;
+
+    /** Существующая ссылка на фотографию. */
     private String existingPhotoUrl = null;
 
+    /** Список доступных видов животных. */
     private final String[] speciesList = {"Кошка", "Собака", "Попугай", "Грызун", "Рептилия", "Другое"};
 
+    /** Лаунчер выбора изображения из галереи. */
     private final ActivityResultLauncher<String> imagePickerLauncher = registerForActivityResult(
             new ActivityResultContracts.GetContent(),
             uri -> {
@@ -82,6 +110,9 @@ public class AddEditPetActivity extends BaseActivity {
         btnSave.setOnClickListener(v -> savePet());
     }
 
+    /**
+     * Загружает данные существующего питомца для редактирования.
+     */
     private void loadPetData() {
         new Thread(() -> {
             existingPet = petRepository.getPetById(petId);
@@ -95,7 +126,7 @@ public class AddEditPetActivity extends BaseActivity {
                     if (existingPhotoUrl != null && !existingPhotoUrl.isEmpty()) {
                         Glide.with(this)
                                 .load(existingPhotoUrl)
-                                .transform(new CropCircleTransformation()) // Круглое фото
+                                .transform(new CropCircleTransformation())
                                 .into(ivAddPhoto);
                     }
                 }
@@ -103,6 +134,9 @@ public class AddEditPetActivity extends BaseActivity {
         }).start();
     }
 
+    /**
+     * Сохраняет питомца в локальную базу и при необходимости загружает фото.
+     */
     private void savePet() {
         String name = etName.getText() != null ? etName.getText().toString().trim() : "";
         String species = etSpecies.getText() != null ? etSpecies.getText().toString().trim() : "";
@@ -154,6 +188,11 @@ public class AddEditPetActivity extends BaseActivity {
         }
     }
 
+    /**
+     * Сохраняет питомца в локальную базу и закрывает экран.
+     *
+     * @param pet объект питомца
+     */
     private void saveToLocal(PetEntity pet) {
         petRepository.savePet(pet);
         runOnUiThread(() -> {

@@ -12,22 +12,40 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
-import com.example.curs.ui.BaseActivity;
+
+import com.example.curs.ui.main.BaseActivity;
 import com.example.curs.ui.main.MainActivity;
 import com.example.curs.R;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
 
+/**
+ * Экран аутентификации пользователя.
+ * <p>
+ * Позволяет выполнить вход или регистрацию, переключаться между режимами,
+ * отображать прогресс загрузки и сообщения об ошибках.
+ */
 public class AuthActivity extends BaseActivity {
 
+    /** ViewModel экрана аутентификации. */
     private AuthViewModel viewModel;
-    private TextInputEditText etEmail, etPassword;
+
+    /** Поле ввода электронной почты. */
+    private TextInputEditText etEmail;
+
+    /** Поле ввода пароля. */
+    private TextInputEditText etPassword;
+
+    /** Основная кнопка входа или регистрации. */
     private MaterialButton btnAction;
+
+    /** Текст для переключения режима входа и регистрации. */
     private TextView tvToggleMode;
+
+    /** Индикатор загрузки. */
     private ProgressBar progressBar;
 
     @Override
@@ -57,6 +75,9 @@ public class AuthActivity extends BaseActivity {
         observeViewModel();
     }
 
+    /**
+     * Инициализирует элементы интерфейса.
+     */
     private void initViews() {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
@@ -65,6 +86,9 @@ public class AuthActivity extends BaseActivity {
         progressBar = findViewById(R.id.progressBar);
     }
 
+    /**
+     * Устанавливает обработчики нажатий на элементы управления.
+     */
     private void setupListeners() {
         btnAction.setOnClickListener(v -> {
             String email = etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
@@ -76,6 +100,9 @@ public class AuthActivity extends BaseActivity {
         tvToggleMode.setOnClickListener(v -> viewModel.toggleMode());
     }
 
+    /**
+     * Подписывается на состояние ViewModel и обновляет интерфейс.
+     */
     private void observeViewModel() {
         viewModel.getIsRegisterMode().observe(this, isRegister -> {
             if (isRegister != null) {
@@ -97,16 +124,13 @@ public class AuthActivity extends BaseActivity {
             }
         });
 
-        // ПРИ УСПЕШНОМ ВХОДЕ СОХРАНЯЕМ ID В ПАМЯТЬ ТЕЛЕФОНА
         viewModel.getIsAuthSuccessful().observe(this, isSuccess -> {
             if (Boolean.TRUE.equals(isSuccess)) {
                 String uid = FirebaseAuth.getInstance().getUid();
 
-                // Если Firebase не дал ID (офлайн), пробуем взять email и сохранить его как временный ID
                 if (uid == null) {
                     String email = etEmail.getText() != null ? etEmail.getText().toString() : "";
                     SharedPreferences prefs = getSharedPreferences("auth_prefs", Context.MODE_PRIVATE);
-                    // Берем ранее сохраненный ID по этому email (если есть)
                     uid = prefs.getString("uid_" + email, "offline_user");
                 }
 
@@ -136,6 +160,9 @@ public class AuthActivity extends BaseActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    /**
+     * Показывает диалог с информацией о курсовом проекте.
+     */
     private void showProjectInfoDialog() {
         new AlertDialog.Builder(this)
                 .setTitle("О курсовом проекте")
@@ -145,6 +172,9 @@ public class AuthActivity extends BaseActivity {
                 .show();
     }
 
+    /**
+     * Переходит на главный экран приложения.
+     */
     private void goToMain() {
         Intent intent = new Intent(AuthActivity.this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

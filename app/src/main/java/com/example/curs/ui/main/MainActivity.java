@@ -3,22 +3,29 @@ package com.example.curs.ui.main;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
-import android.view.MenuItem;
-import com.example.curs.ui.BaseActivity;
-import androidx.appcompat.app.AppCompatActivity;
+
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
+
 import com.example.curs.R;
 import com.example.curs.data.remote.AuthFacade;
-import com.example.curs.ui.AddEditPetActivity;
-import com.example.curs.ui.auth.AuthActivity;
-import com.example.curs.ui.pets.PetsFragment;
+import com.example.curs.ui.pet.AddEditPetActivity;
+import com.example.curs.ui.pet.PetsFragment;
 import com.example.curs.ui.profile.ProfileFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+/**
+ * Главный экран приложения.
+ * <p>
+ * Содержит нижнюю навигацию для переключения между разделами питомцев
+ * и профиля, а также переход к добавлению питомца.
+ */
 public class MainActivity extends BaseActivity {
 
+    /** Фасад для работы с аутентификацией. */
     private AuthFacade authFacade;
+
+    /** Панель инструментов главного экрана. */
     private Toolbar toolbar;
 
     @Override
@@ -52,6 +59,12 @@ public class MainActivity extends BaseActivity {
         }
     }
 
+    /**
+     * Заменяет текущий фрагмент на указанный и обновляет заголовок панели.
+     *
+     * @param fragment фрагмент для отображения
+     * @param title    заголовок панели инструментов
+     */
     private void switchTo(Fragment fragment, String title) {
         toolbar.setTitle(title);
         getSupportFragmentManager()
@@ -66,7 +79,9 @@ public class MainActivity extends BaseActivity {
         return true;
     }
 
-
+    /**
+     * Открывает экран добавления питомца.
+     */
     private void openAddPetScreen() {
         Intent intent = new Intent(this, AddEditPetActivity.class);
         startActivity(intent);

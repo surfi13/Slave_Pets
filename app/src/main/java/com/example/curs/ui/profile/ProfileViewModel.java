@@ -17,19 +17,43 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * ViewModel профиля пользователя.
+ * <p>
+ * Загружает данные пользователя из локальной базы и Firestore,
+ * сохраняет изменения профиля и выполняет выход из аккаунта.
+ */
 public class ProfileViewModel extends AndroidViewModel {
 
+    /** Фасад для работы с аутентификацией. */
     private final AuthFacade authFacade;
+
+    /** Экземпляр Firestore. */
     private final FirebaseFirestore db;
+
+    /** Пул для выполнения операций с локальной базой в фоне. */
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
+    /** Данные пользователя. */
     private final MutableLiveData<UserEntity> user = new MutableLiveData<>();
+
+    /** Состояние загрузки. */
     private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
+
+    /** Текст ошибки. */
     private final MutableLiveData<String> errorMessage = new MutableLiveData<>();
+
+    /** Признак успешного сохранения профиля. */
     private final MutableLiveData<Boolean> isSaved = new MutableLiveData<>(false);
 
+    /** Экземпляр приложения. */
     private final Application app;
 
+    /**
+     * Создаёт ViewModel и запускает загрузку пользователя.
+     *
+     * @param application экземпляр приложения
+     */
     public ProfileViewModel(@NonNull Application application) {
         super(application);
         this.app = application;
@@ -38,15 +62,54 @@ public class ProfileViewModel extends AndroidViewModel {
         loadUser();
     }
 
+    /**
+     * Возвращает DAO для работы с пользователями.
+     *
+     * @return объект {@link UserDao}
+     */
     private UserDao userDao() {
         return AppDatabase.getDatabase(app).userDao();
     }
 
-    public LiveData<UserEntity> getUser() { return user; }
-    public LiveData<Boolean> getIsLoading() { return isLoading; }
-    public LiveData<String> getErrorMessage() { return errorMessage; }
-    public LiveData<Boolean> getIsSaved() { return isSaved; }
+    /**
+     * Возвращает данные пользователя.
+     *
+     * @return {@link LiveData} с объектом {@link UserEntity}
+     */
+    public LiveData<UserEntity> getUser() {
+        return user;
+    }
 
+    /**
+     * Возвращает состояние загрузки.
+     *
+     * @return {@link LiveData} с признаком загрузки
+     */
+    public LiveData<Boolean> getIsLoading() {
+        return isLoading;
+    }
+
+    /**
+     * Возвращает текст ошибки.
+     *
+     * @return {@link LiveData} с текстом ошибки
+     */
+    public LiveData<String> getErrorMessage() {
+        return errorMessage;
+    }
+
+    /**
+     * Возвращает признак успешного сохранения профиля.
+     *
+     * @return {@link LiveData} с признаком сохранения
+     */
+    public LiveData<Boolean> getIsSaved() {
+        return isSaved;
+    }
+
+    /**
+     * Загружает данные текущего пользователя из локальной базы и Firestore.
+     */
     public void loadUser() {
         FirebaseUser fbUser = authFacade.getCurrentUser();
         if (fbUser == null) return;
@@ -80,6 +143,11 @@ public class ProfileViewModel extends AndroidViewModel {
         });
     }
 
+    /**
+     * Сохраняет имя пользователя в локальной базе и Firestore.
+     *
+     * @param newName новое имя пользователя
+     */
     public void saveProfile(String newName) {
         UserEntity current = user.getValue();
         if (current == null) return;
@@ -111,9 +179,10 @@ public class ProfileViewModel extends AndroidViewModel {
         });
     }
 
+    /**
+     * Выполняет выход пользователя из аккаунта.
+     */
     public void logout() {
         authFacade.logout();
-        // Если в AuthFacade.logout() нет AppDatabase.reset() — раскомментируйте:
-        // AppDatabase.reset();
     }
 }
