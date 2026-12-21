@@ -16,26 +16,52 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 
+/**
+ * Репозиторий загрузки изображений в облачное хранилище ImgBB.
+ */
 public class StorageRepository {
+
+    /** Тег для логирования. */
     private static final String TAG = "ImgBBUpload";
-    // ВСТАВЬТЕ СЮДА ВАШ API КЛЮЧ С САЙТА IMGBB
+
+    /** API-ключ ImgBB. */
     private static final String API_KEY = "8318e6c25e356b1a6f84eb2512c75f0f";
 
+    /**
+     * Колбэк результата загрузки изображения.
+     */
     public interface UploadCallback {
+
+        /**
+         * Вызывается при успешной загрузке.
+         *
+         * @param downloadUrl ссылка на загруженное изображение
+         */
         void onSuccess(String downloadUrl);
+
+        /**
+         * Вызывается при ошибке загрузки.
+         *
+         * @param error текст ошибки
+         */
         void onFailure(String error);
     }
 
+    /**
+     * Загружает фотографию питомца в ImgBB и возвращает ссылку на изображение.
+     *
+     * @param context  контекст приложения
+     * @param imageUri URI выбранного изображения
+     * @param callback колбэк результата загрузки
+     */
     public void uploadPetPhoto(Context context, Uri imageUri, UploadCallback callback) {
         if (imageUri == null) {
             callback.onFailure("Фото не выбрано");
             return;
         }
 
-        // Выполняем сетевой запрос в фоновом потоке
         new Thread(() -> {
             try {
-                // 1. Читаем картинку и переводим в Base64
                 InputStream inputStream = context.getContentResolver().openInputStream(imageUri);
                 ByteArrayOutputStream byteBuffer = new ByteArrayOutputStream();
                 byte[] buffer = new byte[1024];
@@ -46,11 +72,9 @@ public class StorageRepository {
                 byte[] imageBytes = byteBuffer.toByteArray();
                 String base64Image = Base64.encodeToString(imageBytes, Base64.DEFAULT);
 
-                // 2. Формируем данные для отправки
                 String data = URLEncoder.encode("key", "UTF-8") + "=" + URLEncoder.encode(API_KEY, "UTF-8");
                 data += "&" + URLEncoder.encode("image", "UTF-8") + "=" + URLEncoder.encode(base64Image, "UTF-8");
 
-                // 3. Отправляем POST запрос на ImgBB
                 URL url = new URL("https://api.imgbb.com/1/upload");
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
@@ -63,7 +87,6 @@ public class StorageRepository {
                 os.flush();
                 os.close();
 
-                // 4. Читаем ответ
                 int responseCode = conn.getResponseCode();
                 if (responseCode == HttpURLConnection.HTTP_OK) {
                     BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
@@ -74,14 +97,12 @@ public class StorageRepository {
                     }
                     in.close();
 
-                    // 5. Парсим JSON и достаем ссылку
                     JSONObject jsonResponse = new JSONObject(response.toString());
                     JSONObject dataObj = jsonResponse.getJSONObject("data");
                     String imageUrl = dataObj.getString("url");
 
                     Log.d(TAG, "Успех! Ссылка: " + imageUrl);
                     callback.onSuccess(imageUrl);
-
                 } else {
                     Log.e(TAG, "Ошибка сервера: " + responseCode);
                     callback.onFailure("Ошибка сервера: " + responseCode);

@@ -1,89 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Экран настроек приложения -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="?attr/colorSurface">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
+    <!-- Панель инструментов экрана настроек -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbarSettings"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/colorPrimary"
-        app:navigationIcon="@android:drawable/ic_menu_revert"
-        app:title="Настройки"
-        app:titleTextColor="?attr/colorOnPrimary" />
+        android:title="Настройки" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="16dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Язык"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp" />
-
-            <RadioGroup
-                android:id="@+id/rgLanguage"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp">
-
-                <RadioButton
-                    android:id="@+id/rbRussian"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Русский" />
-
-                <RadioButton
-                    android:id="@+id/rbEnglish"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="English" />
-            </RadioGroup>
-
+            <!-- Заголовок раздела выбора темы -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Тема"
-                android:textSize="18sp"
                 android:textStyle="bold"
+                android:textSize="16sp"
                 android:layout_marginBottom="8dp" />
 
+            <!-- Группа переключателей темы -->
             <RadioGroup
                 android:id="@+id/rgTheme"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp">
 
+                <!-- Системная тема -->
                 <RadioButton
                     android:id="@+id/rbSystem"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Системная" />
 
+                <!-- Светлая тема -->
                 <RadioButton
                     android:id="@+id/rbLight"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Светлая" />
 
+                <!-- Тёмная тема -->
                 <RadioButton
                     android:id="@+id/rbDark"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Тёмная" />
             </RadioGroup>
 
+            <!-- Заголовок раздела выбора языка -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Язык"
+                android:textStyle="bold"
+                android:textSize="16sp"
+                android:layout_marginBottom="8dp" />
+
+            <!-- Группа переключателей языка -->
+            <RadioGroup
+                android:id="@+id/rgLanguage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <!-- Русский язык -->
+                <RadioButton
+                    android:id="@+id/rbRussian"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Русский" />
+
+                <!-- Английский язык -->
+                <RadioButton
+                    android:id="@+id/rbEnglish"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="English" />
+
+                <!-- Украинский язык -->
+                <RadioButton
+                    android:id="@+id/rbUkrainian"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Українська" />
+            </RadioGroup>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

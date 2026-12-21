@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Фрагмент списка питомцев -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -6,6 +7,7 @@
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
 
+    <!-- Список карточек питомцев -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvPets"
         android:layout_width="match_parent"

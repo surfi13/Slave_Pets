@@ -1,4 +1,4 @@
-package com.example.curs.ui.pets;
+package com.example.curs.ui.pet;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,20 +10,25 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.curs.R;
 import com.example.curs.data.local.PetEntity;
 import com.example.curs.data.repository.PetRepository;
-import com.example.curs.ui.AddEditPetActivity;
-import com.example.curs.ui.main.PetAdapter;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+/**
+ * Фрагмент списка питомцев.
+ * <p>
+ * Отображает питомцев из локальной базы данных, поддерживает редактирование
+ * и удаление, а также запускает фоновую синхронизацию с облаком.
+ */
 public class PetsFragment extends Fragment {
 
+    /** Репозиторий питомцев. */
     private PetRepository petRepository;
+
+    /** Адаптер списка питомцев. */
     private PetAdapter adapter;
 
     @Nullable
@@ -60,14 +65,12 @@ public class PetsFragment extends Fragment {
         });
         rv.setAdapter(adapter);
 
-
         petRepository.getAllPets().observe(getViewLifecycleOwner(), pets -> {
             if (pets != null && !pets.isEmpty()) {
                 adapter.setPets(pets);
             }
         });
 
-        // подтянуть данные из Firebase (если есть сеть)
         petRepository.fetchPetsFromCloud();
     }
 }

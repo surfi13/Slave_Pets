@@ -12,13 +12,35 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * Репозиторий аутентификации и синхронизации данных пользователя.
+ * <p>
+ * Обеспечивает вход и регистрацию через Firebase Authentication,
+ * локальное офлайн-хранение пользователей в Room и фоновую синхронизацию
+ * питомцев с Firestore.
+ */
 public class AuthRepository {
+
+    /** DAO для работы с пользователями в локальной базе. */
     private final UserDao userDao;
+
+    /** DAO для работы с питомцами в локальной базе. */
     private final PetDao petDao;
+
+    /** Экземпляр Firebase Authentication. */
     private final FirebaseAuth mAuth;
+
+    /** Экземпляр Firestore. */
     private final FirebaseFirestore db;
+
+    /** Пул для выполнения операций с локальной базой в фоне. */
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
+    /**
+     * Создаёт репозиторий и получает DAO и экземпляры Firebase.
+     *
+     * @param application экземпляр приложения
+     */
     public AuthRepository(android.app.Application application) {
         AppDatabase database = AppDatabase.getDatabase(application);
         userDao = database.userDao();
@@ -27,18 +49,39 @@ public class AuthRepository {
         db = FirebaseFirestore.getInstance();
     }
 
+    /**
+     * Колбэк для операций входа и регистрации.
+     */
     public interface AuthCallback {
+
+        /**
+         * Вызывается при успешной операции.
+         */
         void onSuccess();
+
+        /**
+         * Вызывается при ошибке операции.
+         *
+         * @param message текст ошибки
+         */
         void onFailure(String message);
     }
 
+    /**
+     * Выполняет вход пользователя.
+     * <p>
+     * Сначала проверяет локальную базу для офлайн-входа, затем выполняет
+     * онлайн-вход через Firebase Authentication. После успешного входа
+     * запускает синхронизацию данных пользователя с облаком.
+     *
+     * @param email    адрес электронной почты
+     * @param password пароль
+     * @param callback колбэк результата входа
+     */
     public void login(String email, String password, AuthCallback callback) {
         executor.execute(() -> {
-            // 1. ОФЛАЙН ВХОД
             UserEntity localUser = userDao.getUserByEmail(email);
             if (localUser != null && localUser.passwordHash.equals(password)) {
-
-                // ВАЖНО: Пытаемся восстановить сессию Firebase в фоне, чтобы работал getUid()
                 try {
                     mAuth.signInWithEmailAndPassword(email, password);
                 } catch (Exception e) {
@@ -50,7 +93,6 @@ public class AuthRepository {
                 return;
             }
 
-            // 2. ОНЛАЙН ВХОД
             try {
                 mAuth.signInWithEmailAndPassword(email, password)
                         .addOnCompleteListener(task -> {
@@ -86,6 +128,11 @@ public class AuthRepository {
         });
     }
 
+    /**
+     * Загружает данные питомцев пользователя из облака в локальную базу.
+     *
+     * @param userId идентификатор пользователя
+     */
     public void syncUserDataFromCloud(String userId) {
         if (userId == null) return;
         db.collection("pets").whereEqualTo("ownerId", userId).get()
@@ -103,6 +150,14 @@ public class AuthRepository {
                 });
     }
 
+    /**
+     * Регистрирует нового пользователя в Firebase и сохраняет его локально.
+     *
+     * @param name     имя пользователя
+     * @param email    адрес электронной почты
+     * @param password пароль
+     * @param callback колбэк результата регистрации
+     */
     public void register(String name, String email, String password, AuthCallback callback) {
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {

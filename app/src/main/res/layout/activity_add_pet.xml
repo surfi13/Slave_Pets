@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Экран добавления или редактирования питомца -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -10,80 +12,89 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Круглая картинка -->
+        <!-- Круглая область фотографии питомца -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="120dp"
             android:layout_height="120dp"
             android:layout_gravity="center_horizontal"
             app:cardCornerRadius="60dp"
             app:cardElevation="0dp"
-            app:strokeWidth="2dp"
-            app:strokeColor="?attr/colorPrimary">
+            app:strokeColor="?attr/colorPrimary"
+            app:strokeWidth="2dp">
 
+            <!-- Изображение питомца -->
             <ImageView
                 android:id="@+id/ivAddPhoto"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:scaleType="centerCrop"
                 android:background="@android:color/darker_gray"
+                android:scaleType="centerCrop"
                 android:src="@android:drawable/ic_menu_camera" />
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Кнопка выбора фотографии -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPickPhoto"
             style="@style/Widget.MaterialComponents.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:text="Выбрать фото" />
+            android:text="@string/pet_pick_photo" />
 
+        <!-- Поле ввода клички питомца -->
         <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+            android:layout_marginTop="16dp">
+
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Кличка" />
+                android:hint="@string/pet_name" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Выпадающий список выбора вида питомца -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilSpecies"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:hint="Вид">
+            android:hint="@string/pet_species">
 
             <AutoCompleteTextView
                 android:id="@+id/etSpecies"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="none"
-                android:focusable="false" />
+                android:focusable="false"
+                android:inputType="none" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Поле ввода породы питомца -->
         <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+            android:layout_marginTop="16dp">
+
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etBreed"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Порода" />
+                android:hint="@string/pet_breed" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Кнопка сохранения питомца -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSavePet"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="24dp"
-            android:text="Сохранить" />
+            android:text="@string/pet_save" />
 
+        <!-- Индикатор загрузки -->
         <ProgressBar
             android:id="@+id/progressBarAdd"
             android:layout_width="wrap_content"
