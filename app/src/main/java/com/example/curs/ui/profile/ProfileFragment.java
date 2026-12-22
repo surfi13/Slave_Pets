@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,9 +20,6 @@ import com.google.firebase.auth.FirebaseUser;
 
 /**
  * Фрагмент профиля пользователя.
- * <p>
- * Отображает электронную почту и предоставляет доступ к смене пароля,
- * настройкам и выходу из аккаунта.
  */
 public class ProfileFragment extends Fragment {
 
@@ -48,7 +44,7 @@ public class ProfileFragment extends Fragment {
         MaterialButton btnChangePassword = view.findViewById(R.id.btnChangePassword);
         if (btnChangePassword != null) {
             btnChangePassword.setOnClickListener(v ->
-                    Toast.makeText(getContext(), "Смена пароля", Toast.LENGTH_SHORT).show());
+                    new ChangePasswordDialog().show(getParentFragmentManager(), "change_pw"));
         }
 
         MaterialButton btnSettings = view.findViewById(R.id.btnSettings);
